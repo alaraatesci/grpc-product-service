@@ -22,19 +22,45 @@ public class ProductServiceImpl extends ProductServiceGrpc.ProductServiceImplBas
             ProductRequest request,
             StreamObserver<Product> responseObserver) {
 
-        repository.findById(request.getProductId())
-                .ifPresentOrElse(
-                        product -> {
-                            responseObserver.onNext(product);
-                            responseObserver.onCompleted();
-                        },
-                        () -> responseObserver.onError(
-                                Status.NOT_FOUND
-                                        .withDescription(
-                                                "Product not found: " + request.getProductId())
-                                        .asRuntimeException()
-                        )
-                );
+        try {
+            if (request.getProductId() == 9999
+                    && "true".equalsIgnoreCase(System.getenv("DEADLINE_TEST"))) {
+
+                Thread.sleep(3000);
+            }
+
+            repository.findById(request.getProductId())
+                    .ifPresentOrElse(
+                            product -> {
+                                responseObserver.onNext(product);
+                                responseObserver.onCompleted();
+                            },
+                            () -> responseObserver.onError(
+                                    Status.NOT_FOUND
+                                            .withDescription(
+                                                    "Product not found: " + request.getProductId())
+                                            .asRuntimeException()
+                            )
+                    );
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+
+            responseObserver.onError(
+                    Status.CANCELLED
+                            .withDescription("Request interrupted")
+                            .withCause(e)
+                            .asRuntimeException()
+            );
+
+        } catch (Exception e) {
+            responseObserver.onError(
+                    Status.INTERNAL
+                            .withDescription("Failed to retrieve product")
+                            .withCause(e)
+                            .asRuntimeException()
+            );
+        }
     }
 
     @Override

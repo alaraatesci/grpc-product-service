@@ -55,9 +55,7 @@ The repository contains both available and unavailable products.
 
 When a requested product does not exist, the service returns the gRPC `NOT_FOUND` status.
 
-The client configures a 2-second deadline using `withDeadlineAfter(2, TimeUnit.SECONDS)` and verifies `DEADLINE_EXCEEDED` using a controlled server-side delay during testing.
-
-The artificial delay is removed for normal execution.
+The client configures a 2-second deadline using `withDeadlineAfter(2, TimeUnit.SECONDS)`. For deadline testing, the server enables a controlled 3-second delay when the `DEADLINE_TEST` environment variable is set to `true`. This causes the client request to exceed its 2-second deadline and verifies `DEADLINE_EXCEEDED`. For normal execution, the controlled delay is disabled by default.
 
 ## Server Streaming
 
